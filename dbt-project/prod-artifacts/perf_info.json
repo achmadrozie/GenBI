@@ -1,0 +1,83 @@
+{
+    "path_count": 330,
+    "parsed_path_count": 330,
+    "static_analysis_path_count": 26,
+    "static_analysis_parsed_path_count": 25,
+    "is_partial_parse_enabled": true,
+    "is_static_analysis_enabled": true,
+    "read_files_elapsed": 0.08323904100000012,
+    "load_macros_elapsed": 0.9243517080000001,
+    "parse_project_elapsed": 1.554953958,
+    "patch_sources_elapsed": 0.019088792000000687,
+    "process_manifest_elapsed": 0.18286666699999987,
+    "load_all_elapsed": 2.911939209,
+    "projects": [
+        {
+            "project_name": "dbt_cert_prep",
+            "elapsed": 1.5348821250000002,
+            "parsers": [
+                {
+                    "parser": "model",
+                    "elapsed": 0.2472546659999999,
+                    "parsed_path_count": 26
+                },
+                {
+                    "parser": "analysis",
+                    "elapsed": 0.14915954200000003,
+                    "parsed_path_count": 4
+                },
+                {
+                    "parser": "test",
+                    "elapsed": 0.08858108299999978,
+                    "parsed_path_count": 1
+                },
+                {
+                    "parser": "seed",
+                    "elapsed": 0.17610087499999993,
+                    "parsed_path_count": 7
+                },
+                {
+                    "parser": "doc",
+                    "elapsed": 0.005331958999999831,
+                    "parsed_path_count": 43
+                },
+                {
+                    "parser": "test",
+                    "elapsed": 0.8628187500000002,
+                    "parsed_path_count": 47
+                }
+            ],
+            "parsed_path_count": 128
+        },
+        {
+            "project_name": "dbt_duckdb",
+            "elapsed": 0.004522750000000464,
+            "parsers": [],
+            "parsed_path_count": 0
+        },
+        {
+            "project_name": "dbt",
+            "elapsed": 0.005549874999999815,
+            "parsers": [
+                {
+                    "parser": "doc",
+                    "elapsed": 0.00018779100000010374,
+                    "parsed_path_count": 1
+                }
+            ],
+            "parsed_path_count": 1
+        },
+        {
+            "project_name": "dbt_utils",
+            "elapsed": 0.004447999999999563,
+            "parsers": [],
+            "parsed_path_count": 0
+        },
+        {
+            "project_name": "audit_helper",
+            "elapsed": 0.0052482500000006205,
+            "parsers": [],
+            "parsed_path_count": 0
+        }
+    ]
+}
