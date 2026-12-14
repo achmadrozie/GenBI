@@ -1,0 +1,212 @@
+version: 2
+
+models:
+  - name: fact_order
+    latest_version: 2
+    versions:
+      - v : 2
+        defined_in: fact_order_v2
+        config:
+          alias: fact_order
+      - v : 1
+        defined_in: fact_order_v1
+    description: '{{ doc("fact_order") }}'
+    config:
+      contract:
+        enforced: true
+      group: product_platform
+      # access: private
+
+    columns:
+      - name: order_id
+        data_type: bigint
+        description: '{{ doc("fact_order_order_id") }}'
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null
+      - name: order_timestamp
+        data_type: timestamp
+        description: '{{ doc("fact_order_order_timestamp") }}'
+        data_tests:
+          - not_null
+      - name: order_date
+        data_type: date
+        description: '{{ doc("fact_order_order_date") }}'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: customer_id
+        data_type: bigint
+        description: '{{ doc("fact_order_customer_id") }}'
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id
+      - name: restaurant_id
+        data_type: bigint
+        description: '{{ doc("fact_order_restaurant_id") }}'
+        constraints:
+          - type: not_null
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_restaurant')
+                field: restaurant_id
+      - name: city
+        data_type: varchar
+        description: '{{ doc("fact_order_city") }}'
+      - name: cuisine
+        data_type: varchar
+        description: '{{ doc("fact_order_cuisine") }}'
+      - name: currency
+        data_type: varchar
+        description: '{{ doc("fact_order_currency") }}'
+      - name: payment_method
+        data_type: varchar
+        description: '{{ doc("fact_order_payment_method") }}'
+      - name: order_status
+        data_type: varchar
+        description: '{{ doc("fact_order_order_status") }}'
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Delivered', 'Cancelled', 'Refunded']
+      - name: is_delivered
+        data_type: boolean
+        description: '{{ doc("fact_order_is_delivered") }}'
+      - name: is_cancelled
+        data_type: boolean
+        description: '{{ doc("fact_order_is_cancelled") }}'
+      - name: is_refunded
+        data_type: boolean
+        description: '{{ doc("fact_order_is_refunded") }}'
+      - name: order_hour
+        data_type: bigint
+        description: '{{ doc("fact_order_order_hour") }}'
+      - name: items_count
+        data_type: bigint
+        description: '{{ doc("fact_order_items_count") }}'
+      - name: sales_qty
+        data_type: bigint
+        description: '{{ doc("fact_order_sales_qty") }}'
+      - name: item_line_count
+        description: '{{ doc("fact_order_rollup_item_line_count") }}'
+        data_type: bigint
+      - name: item_quantity
+        description: '{{ doc("fact_order_rollup_item_quantity") }}'
+        data_type: hugeint
+      - name: distinct_food_count
+        description: '{{ doc("fact_order_rollup_distinct_food_count") }}'
+        data_type: bigint
+      - name: subtotal
+        description: '{{ doc("fact_order_subtotal") }}'
+        data_type: decimal(18,2)
+      - name: discount
+        description: '{{ doc("fact_order_discount") }}'
+        data_type: decimal(18,2)
+      - name: delivery_fee
+        data_type: decimal(18,2)
+        description: '{{ doc("fact_order_delivery_fee") }}'
+      - name: gst
+        data_type: decimal(18,2)
+        description: '{{ doc("fact_order_gst") }}'
+      - name: sales_amount
+        data_type: decimal(18,2)
+        description: '{{ doc("fact_order_sales_amount") }}'
+      - name: calculated_sales_amount
+        data_type: decimal(18,2)
+        description: '{{ doc("fact_order_calculated_sales_amount") }}'
+      - name: sales_amount_delta
+        data_type: decimal(18,2)
+        description: '{{ doc("fact_order_sales_amount_delta") }}'
+      - name: delivered_sales_amount
+        data_type: decimal(18,2)
+        description: '{{ doc("fact_order_delivered_sales_amount") }}'
+      - name: item_line_amount
+        data_type: decimal(18,2)
+        description: '{{ doc("fact_order_rollup_item_line_amount") }}'
+      - name: calculated_item_amount
+        data_type: decimal(18,2)
+        description: '{{ doc("fact_order_rollup_calculated_item_amount") }}'
+      - name: item_amount_delta
+        data_type: decimal(18,2)
+        description: '{{ doc("fact_order_rollup_item_amount_delta") }}'
+      - name: customer_rating
+        data_type: decimal(5,2)
+        description: '{{ doc("fact_order_customer_rating") }}'
+      - name: delivery_time_min
+        data_type: decimal(10,1)
+        description: '{{ doc("fact_order_delivery_time_min") }}'
+
+semantic_models:
+  - name: fact_order
+    description: Order measures and dimensions at one row per order.
+    model: ref('fact_order')
+    defaults:
+      agg_time_dimension: order_date
+    entities:
+      - name: order_id
+        type: primary
+        expr: order_id
+      - name: customer_id
+        type: foreign
+        expr: customer_id
+      - name: restaurant_id
+        type: foreign
+        expr: restaurant_id
+      - name: calendar_date
+        type: foreign
+        expr: order_date
+    dimensions:
+      - name: order_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: city
+        type: categorical
+      - name: cuisine
+        type: categorical
+      - name: currency
+        type: categorical
+      - name: order_status
+        type: categorical
+      - name: payment_method
+        type: categorical
+      - name: order_hour_source
+        type: categorical
+        expr: order_hour
+    measures:
+      - name: count_order_total
+        expr: order_id
+        agg: count
+      - name: count_order_delivered
+        expr: IFF(is_delivered, 1, 0)
+        agg: sum
+      - name: count_order_cancelled
+        expr: IFF(is_cancelled, 1, 0)
+        agg: sum
+      - name: count_order_refunded
+        expr: IFF(is_refunded, 1, 0)
+        agg: sum
+      - name: count_order_rated
+        expr: IFF(customer_rating IS NOT NULL, 1, 0)
+        agg: sum
+      - name: avg_delivery_time_min
+        expr: IFF(is_delivered, delivery_time_min, NULL)
+        agg: average
+      - name: avg_customer_rating
+        expr: customer_rating
+        agg: average
+      - name: gmv
+        expr: delivered_sales_amount
+        agg: sum
