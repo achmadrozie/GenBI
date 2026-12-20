@@ -21,7 +21,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install dbt and sqlfluff
-        run: pip install dbt-core==1.10.22 dbt-duckdb==1.10.0 sqlfluff==4.1.0
+        run: pip install dbt-core==2.0.0-alpha.5 dbt-duckdb==2.0.0-alpha.10 sqlfluff==4.1.0
 
       - name: Install dbt packages
         run: dbt deps --profiles-dir ci
