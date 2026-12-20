@@ -6,7 +6,8 @@
         , on_schema_change = 'append_new_columns'
     )
 }}
---     , incremental_predicates = ["DBT_INTERNAL_DEST.order_date >= '2026-05-01'"] -- to limit target instead of scan all target tables?
+--     , incremental_predicates = ["DBT_INTERNAL_DEST.order_date >= '2026-05-01'"] 
+-- to limit target instead of scan all target tables?
 
 SELECT
     b.order_id

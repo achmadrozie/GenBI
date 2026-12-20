@@ -15,34 +15,52 @@ models:
       contract:
         enforced: true
       group: product_platform
+    semantic_model:
+      enabled: true
+      name: fact_order
+    agg_time_dimension: order_date
       # access: private
 
     columns:
+
       - name: order_id
         data_type: bigint
         description: '{{ doc("fact_order_order_id") }}'
+        entity:
+          type: primary
         constraints:
           - type: not_null
         data_tests:
           - unique
           - not_null
+
       - name: order_timestamp
         data_type: timestamp
         description: '{{ doc("fact_order_order_timestamp") }}'
         data_tests:
           - not_null
+
       - name: order_date
         data_type: date
         description: '{{ doc("fact_order_order_date") }}'
+        dimension:
+          type: time
+        granularity: day
+        entity:
+          type: foreign
+          name: calendar_date
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_day
+
       - name: customer_id
         data_type: bigint
         description: '{{ doc("fact_order_customer_id") }}'
+        entity:
+          type: foreign
         constraints:
           - type: not_null
         data_tests:
@@ -51,9 +69,12 @@ models:
               arguments:
                 to: ref('dim_customer')
                 field: customer_id
+
       - name: restaurant_id
         data_type: bigint
         description: '{{ doc("fact_order_restaurant_id") }}'
+        entity:
+          type: foreign
         constraints:
           - type: not_null
         data_tests:
@@ -65,18 +86,28 @@ models:
       - name: city
         data_type: varchar
         description: '{{ doc("fact_order_city") }}'
+        dimension:
+          type: categorical
       - name: cuisine
         data_type: varchar
         description: '{{ doc("fact_order_cuisine") }}'
+        dimension:
+          type: categorical
       - name: currency
         data_type: varchar
         description: '{{ doc("fact_order_currency") }}'
+        dimension:
+          type: categorical
       - name: payment_method
         data_type: varchar
         description: '{{ doc("fact_order_payment_method") }}'
+        dimension:
+          type: categorical
       - name: order_status
         data_type: varchar
         description: '{{ doc("fact_order_order_status") }}'
+        dimension:
+          type: categorical
         data_tests:
           - accepted_values:
               arguments:
@@ -93,6 +124,8 @@ models:
       - name: order_hour
         data_type: bigint
         description: '{{ doc("fact_order_order_hour") }}'
+        dimension:
+          type: categorical
       - name: items_count
         data_type: bigint
         description: '{{ doc("fact_order_items_count") }}'
@@ -148,65 +181,59 @@ models:
         data_type: decimal(10,1)
         description: '{{ doc("fact_order_delivery_time_min") }}'
 
-semantic_models:
-  - name: fact_order
-    description: Order measures and dimensions at one row per order.
-    model: ref('fact_order')
-    defaults:
-      agg_time_dimension: order_date
-    entities:
-      - name: order_id
-        type: primary
-        expr: order_id
-      - name: customer_id
-        type: foreign
-        expr: customer_id
-      - name: restaurant_id
-        type: foreign
-        expr: restaurant_id
-      - name: calendar_date
-        type: foreign
-        expr: order_date
-    dimensions:
-      - name: order_date
-        type: time
-        type_params:
-          time_granularity: day
-      - name: city
-        type: categorical
-      - name: cuisine
-        type: categorical
-      - name: currency
-        type: categorical
-      - name: order_status
-        type: categorical
-      - name: payment_method
-        type: categorical
-      - name: order_hour_source
-        type: categorical
-        expr: order_hour
-    measures:
+    metrics:
       - name: count_order_total
+        description: '{{ doc("fact_order_metric_count_order_total")}}'
+        type: simple
         expr: order_id
         agg: count
       - name: count_order_delivered
+        description: '{{ doc("fact_order_metric_count_order_delivered")}}'
+        type: simple
         expr: IFF(is_delivered, 1, 0)
         agg: sum
+      - name: count_order_delivered_with_discount
+        description: '{{ doc("fact_order_metric_count_order_delivered_with_discount")}}'
+        type: simple
+        expr: IFF(is_delivered AND discount > 0, 1, 0)
+        agg: sum
       - name: count_order_cancelled
+        description: '{{ doc("fact_order_metric_count_order_cancelled")}}'
+        type: simple
         expr: IFF(is_cancelled, 1, 0)
         agg: sum
       - name: count_order_refunded
+        description: '{{ doc("fact_order_metric_count_order_refunded")}}'
+        type: simple
         expr: IFF(is_refunded, 1, 0)
         agg: sum
       - name: count_order_rated
+        description: '{{ doc("fact_order_metric_count_order_rated")}}'
+        type: simple
         expr: IFF(customer_rating IS NOT NULL, 1, 0)
         agg: sum
+      - name: total_delivered_discount
+        description: '{{ doc("fact_order_metric_total_delivered_discount")}}'
+        type: simple
+        expr: IFF(is_delivered AND discount > 0, discount, 0)
+        agg: sum
+      - name: total_delivered_delivery_fee
+        description: '{{ doc("fact_order_metric_total_delivered_delivery_fee")}}'
+        type: simple
+        expr: IFF(is_delivered, delivery_fee, 0)
+        agg: sum
       - name: avg_delivery_time_min
+        description: '{{ doc("fact_order_metric_avg_delivery_time_min")}}'
+        type: simple
         expr: IFF(is_delivered, delivery_time_min, NULL)
         agg: average
       - name: avg_customer_rating
+        description: '{{ doc("fact_order_metric_avg_customer_rating")}}'
+        type: simple
         expr: customer_rating
         agg: average
       - name: gmv
+        description: '{{ doc("fact_order_metric_gmv")}}'
+        type: simple
         expr: delivered_sales_amount
         agg: sum

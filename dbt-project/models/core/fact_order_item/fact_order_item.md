@@ -49,3 +49,15 @@ Item price multiplied by quantity.
 {% docs fact_order_item_line_amount_delta %}
 Source line amount minus price multiplied by quantity. Nonzero values are retained for data quality review.
 {% enddocs %}
+
+{% docs fact_order_item_metric_count_order_item %}
+Number of order-item rows.
+{% enddocs %}
+
+{% docs fact_order_item_metric_total_ordered_quantity %}
+Sum of item quantities across all order-item rows.
+{% enddocs %}
+
+{% docs fact_order_item_metric_total_ordered_amount %}
+Sum of source item line amounts across all order-item rows.
+{% enddocs %}

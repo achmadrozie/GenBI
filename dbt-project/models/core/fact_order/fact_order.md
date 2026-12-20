@@ -129,3 +129,47 @@ Customer rating recorded on the order, parsed as a decimal when available.
 {% docs fact_order_delivery_time_min %}
 Delivery time in minutes, parsed as a decimal when available.
 {% enddocs %}
+
+{% docs fact_order_metric_count_order_total %}
+Total number of orders, counted across all order statuses.
+{% enddocs %}
+
+{% docs fact_order_metric_count_order_delivered %}
+Total number of orders with `order_status` equal to `Delivered`.
+{% enddocs %}
+
+{% docs fact_order_metric_count_order_cancelled %}
+Total number of orders with `order_status` equal to `Cancelled`.
+{% enddocs %}
+
+{% docs fact_order_metric_count_order_refunded %}
+Total number of orders with `order_status` equal to `Refunded`.
+{% enddocs %}
+
+{% docs fact_order_metric_count_order_rated %}
+Total number of orders where `customer_rating` is not null.
+{% enddocs %}
+
+{% docs fact_order_metric_avg_delivery_time_min %}
+Average delivery time in minutes across delivered orders only.
+{% enddocs %}
+
+{% docs fact_order_metric_avg_customer_rating %}
+Average customer rating across orders with a recorded rating.
+{% enddocs %}
+
+{% docs fact_order_metric_gmv %}
+Gross Merchandise Value (GMV), summed from `delivered_sales_amount` across delivered orders.
+{% enddocs %}
+
+{% docs fact_order_metric_count_order_delivered_with_discount %}
+Total number of delivered orders with a positive discount (`discount > 0`).
+{% enddocs %}
+
+{% docs fact_order_metric_total_delivered_discount %}
+Total discount amount summed across delivered orders with `discount > 0`.
+{% enddocs %}
+
+{% docs fact_order_metric_total_delivered_delivery_fee %}
+Total delivery fee summed across delivered orders.
+{% enddocs %}
