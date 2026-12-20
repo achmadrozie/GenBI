@@ -3,27 +3,23 @@ version: 2
 models:
   - name: dim_food
     description: '{{ doc("dim_food") }}'
+    semantic_model:
+      enabled: true
+      name: dim_food
+
     columns:
       - name: food_id
         description: '{{ doc("dim_food_food_id") }}'
+        entity:
+          type: primary
         data_tests:
           - unique
           - not_null
       - name: food_name
         description: '{{ doc("dim_food_food_name") }}'
+        dimension:
+          type: categorical
       - name: veg_or_non_veg
         description: '{{ doc("dim_food_veg_or_non_veg") }}'
-
-semantic_models:
-  - name: dim_food
-    description: Food attributes at one row per food ID.
-    model: ref('dim_food')
-    entities:
-      - name: food_id
-        type: primary
-        expr: food_id
-    dimensions:
-      - name: food_name
-        type: categorical
-      - name: veg_or_non_veg
-        type: categorical
+        dimension:
+          type: categorical
